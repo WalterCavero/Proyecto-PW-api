@@ -1,18 +1,36 @@
-import Sequelize from 'sequelize'
-import pg from 'pg'
+import Sequelize from 'sequelize';
+import pg from 'pg';
 
-const hostname = 'localhost'; //127.0.0.1
-const username = 'postgres';
-const password = '4510'; // pg4dm1n$
-const database = 'proyectos';
-const port = 5432;
-const dialect = 'postgres';
+const useUrl = Boolean(process.env.DATABASE_URL);
 
-const sequelize = new Sequelize(database, username, password, {
-  host: hostname,
-  port,
-  dialect,
-  dialectModule: pg
-});
+
+
+
+
+
+const sequelize = useUrl
+  ? new Sequelize(process.env.DATABASE_URL, {
+      dialect: 'postgres',
+      dialectModule: pg,
+      logging: false,
+      dialectOptions: {
+        ssl: {
+          require: true,
+          rejectUnauthorized: false,
+        },
+      },
+    })
+  : new Sequelize(
+      process.env.DB_NAME || 'proyectos',
+      process.env.DB_USER || 'postgres',
+      process.env.DB_PASSWORD || '4510',
+      {
+        host: process.env.DB_HOST || 'localhost',
+        port: Number(process.env.DB_PORT) || 5432,
+        dialect: 'postgres',
+        dialectModule: pg,
+        logging: false,
+      }
+    );
 
 export default sequelize;
